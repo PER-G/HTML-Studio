@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTML Studio</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>◇</text></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}body{overflow:hidden;font-family:system-ui;background:#0a0a0f}#root{height:100vh}
+    ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:3px}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes slideUp{from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+    @keyframes pulse{0%,100%{opacity:0.3}50%{opacity:0.8}}
+    textarea::placeholder,input::placeholder{color:rgba(255,255,255,0.2)}
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script type="text/babel">
+const {useState,useRef,useEffect,useCallback}=React;
+const VALID_USER="PER",VALID_PASS="Passwort90";
+const DEFAULT_HTML='\x3c!DOCTYPE html>\n\x3chtml lang="de">\n\x3chead>\n\x3cmeta charset="UTF-8">\n\x3ctitle>Willkommen\x3c/title>\n\x3cstyle>\nbody{font-family:Georgia,serif;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;background:linear-gradient(135deg,#1a1a2e,#16213e);color:#e0e0e0}\n.card{background:rgba(255,255,255,0.05);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:3rem;max-width:500px;text-align:center}\nh1{font-size:2rem;margin-bottom:1rem}p{line-height:1.7;opacity:0.8}\n\x3c/style>\n\x3c/head>\n\x3cbody>\n\x3cdiv class="card">\n\x3ch1>Hallo Welt!\x3c/h1>\n\x3cp>Lade eine HTML-Datei hoch oder bearbeite diesen Code.\x3c/p>\n\x3c/div>\n\x3c/body>\n\x3c/html>';
+
+async function callClaude(k,s,m,t=4000){const h={"Content-Type":"application/json"};if(k){h["x-api-key"]=k;h["anthropic-version"]="2023-06-01";h["anthropic-dangerous-direct-browser-access"]="true"}const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:h,body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:t,system:s,messages:m})});const d=await r.json();return d.content?.map(c=>c.text||"").join("")||"";}
+
+function LoginScreen({onLogin}){
+  const[user,setUser]=useState("");const[pass,setPass]=useState("");const[apiKey,setApiKey]=useState("");
+  const[error,setError]=useState("");const[shake,setShake]=useState(false);const[showKey,setShowKey]=useState(false);
+  const sub=e=>{e.preventDefault();if(user===VALID_USER&&pass===VALID_PASS)onLogin(apiKey.trim());else{setError("Ungültig");setShake(true);setTimeout(()=>setShake(false),500)}};
+  const I={width:"100%",padding:".75rem 1rem",background:"rgba(255,255,255,0.04)",border:"1px solid rgba(255,255,255,0.08)",borderRadius:"10px",color:"#f0ece4",fontSize:".95rem",outline:"none",boxSizing:"border-box",fontFamily:"system-ui"};
+  const L={display:"block",color:"rgba(255,255,255,0.4)",fontSize:".75rem",marginBottom:".4rem",fontFamily:"system-ui",textTransform:"uppercase",letterSpacing:".08em"};
+  return (
+    <div style={{minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",background:"linear-gradient(160deg,#0a0a0f,#12121f 40%,#1a1028 70%,#0f0a1a)",fontFamily:"'Instrument Serif',Georgia,serif"}}>
+      <form onSubmit={sub} style={{background:"rgba(255,255,255,0.03)",border:"1px solid rgba(255,255,255,0.06)",borderRadius:"20px",padding:"3rem 2.5rem",width:"380px",backdropFilter:"blur(40px)",animation:shake?"shake .5s":"fadeUp .8s"}}>
+        <div style={{textAlign:"center",marginBottom:"2rem"}}><div style={{width:56,height:56,margin:"0 auto 1.2rem",background:"linear-gradient(135deg,#6342af,#af7842)",borderRadius:14,display:"flex",alignItems:"center",justifyContent:"center",fontSize:24,color:"#fff",boxShadow:"0 8px 32px rgba(99,66,175,0.3)"}}>◇</div><h1 style={{color:"#f0ece4",fontSize:"1.6rem",margin:0,fontWeight:400}}>HTML Studio</h1><p style={{color:"rgba(255,255,255,0.35)",fontSize:".85rem",marginTop:".4rem",fontFamily:"system-ui"}}>Anmeldung</p></div>
+        <div style={{marginBottom:"1rem"}}><label style={L}>Zugang</label><input value={user} onChange={e=>{setUser(e.target.value);setError("")}} style={I} placeholder="Benutzername"/></div>
+        <div style={{marginBottom:"1.2rem"}}><label style={L}>Passwort</label><input type="password" value={pass} onChange={e=>{setPass(e.target.value);setError("")}} style={I} placeholder="••••••••"/></div>
+        <div style={{marginBottom:"1.5rem"}}><div style={{display:"flex",justifyContent:"space-between",marginBottom:".4rem"}}><label style={{...L,marginBottom:0}}>API-Key (Claude)</label><span style={{fontSize:".65rem",color:"rgba(255,255,255,0.2)",cursor:"pointer"}} onClick={()=>setShowKey(!showKey)}>{showKey?"Verbergen":"Anzeigen"}</span></div><input type={showKey?"text":"password"} value={apiKey} onChange={e=>setApiKey(e.target.value)} style={{...I,fontFamily:"'JetBrains Mono',monospace",fontSize:".82rem"}} placeholder="sk-ant-api03-..."/><p style={{fontSize:".68rem",color:"rgba(255,255,255,0.2)",marginTop:".35rem",lineHeight:1.4}}>Für Chat und AI. Ohne Key funktioniert der Editor.</p></div>
+        {error&&<div style={{color:"#e57373",fontSize:".82rem",marginBottom:"1rem",textAlign:"center"}}>{error}</div>}
+        <button type="submit" style={{width:"100%",padding:".8rem",background:"linear-gradient(135deg,#6342af,#8355c9)",border:"none",borderRadius:10,color:"#fff",fontSize:".95rem",fontWeight:500,cursor:"pointer",boxShadow:"0 4px 20px rgba(99,66,175,0.3)"}}>Anmelden</button>
+      </form>
+    </div>
+  );
+}
+
+function ChatPanel({htmlCode,onApplyCode,apiKey}){
+  const[msgs,setMsgs]=useState([{role:"assistant",content:"Hallo! Beschreibe Änderungen oder stelle Fragen."}]);
+  const[input,setInput]=useState("");const[loading,setLoading]=useState(false);const endR=useRef(null);
+  useEffect(()=>{endR.current?.scrollIntoView({behavior:"smooth"})},[msgs]);
+  const send=async()=>{if(!input.trim()||loading)return;if(!apiKey){setMsgs(p=>[...p,{role:"user",content:input.trim()},{role:"assistant",content:"⚠ Kein API-Key."}]);setInput("");return}const m=input.trim();setInput("");setMsgs(p=>[...p,{role:"user",content:m}]);setLoading(true);try{const t=await callClaude(apiKey,'HTML/CSS/JS-Assistent.\nCode:\n```html\n'+htmlCode+'\n```\nBei Änderungen: vollständigen Code in ```html Block. Deutsch.',[...msgs.filter((_,i)=>i>0).map(x=>({role:x.role,content:x.content})),{role:"user",content:m}]);setMsgs(p=>[...p,{role:"assistant",content:t||"Fehler."}])}catch(e){setMsgs(p=>[...p,{role:"assistant",content:"Fehler: "+e.message}])}setLoading(false)};
+  const ext=t=>{const m=t.match(/```html\s*([\s\S]*?)```/);return m?m[1].trim():null};
+  return (
+    <div style={{display:"flex",flexDirection:"column",height:"100%",background:"rgba(0,0,0,0.2)"}}>
+      <div style={{padding:".8rem 1rem",borderBottom:"1px solid rgba(255,255,255,0.06)",display:"flex",alignItems:"center",gap:".5rem"}}><div style={{width:8,height:8,borderRadius:"50%",background:loading?"#f0a030":apiKey?"#50c878":"#888"}}/><span style={{color:"rgba(255,255,255,0.6)",fontSize:".8rem"}}>Claude {!apiKey?"– kein Key":loading?"– denkt...":"– bereit"}</span></div>
+      <div style={{flex:1,overflowY:"auto",padding:"1rem",display:"flex",flexDirection:"column",gap:".8rem"}}>{msgs.map((m,i)=>(<div key={i} style={{alignSelf:m.role==="user"?"flex-end":"flex-start",maxWidth:"88%"}}><div style={{padding:".7rem 1rem",borderRadius:m.role==="user"?"14px 14px 4px 14px":"14px 14px 14px 4px",background:m.role==="user"?"linear-gradient(135deg,#6342af,#7b52c4)":"rgba(255,255,255,0.05)",border:m.role==="user"?"none":"1px solid rgba(255,255,255,0.06)",color:"#e8e4f0",fontSize:".88rem",lineHeight:1.55,whiteSpace:"pre-wrap",wordBreak:"break-word"}}>{m.content}</div>{m.role==="assistant"&&ext(m.content)&&<button onClick={()=>onApplyCode(ext(m.content))} style={{marginTop:".4rem",padding:".35rem .8rem",background:"rgba(80,200,120,0.12)",border:"1px solid rgba(80,200,120,0.25)",borderRadius:8,color:"#50c878",fontSize:".78rem",cursor:"pointer"}}>✓ Übernehmen</button>}</div>))}{loading&&<div style={{alignSelf:"flex-start",padding:".7rem 1rem",borderRadius:"14px 14px 14px 4px",background:"rgba(255,255,255,0.05)"}}><div style={{display:"flex",gap:4}}>{[0,1,2].map(i=><div key={i} style={{width:6,height:6,borderRadius:"50%",background:"rgba(255,255,255,0.3)",animation:'pulse 1.2s ease infinite '+i*0.2+'s'}}/>)}</div></div>}<div ref={endR}/></div>
+      <div style={{padding:".8rem",borderTop:"1px solid rgba(255,255,255,0.06)",display:"flex",gap:".5rem",alignItems:"flex-end"}}><textarea value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}}} placeholder={apiKey?"Frage...":"Key benötigt"} rows={1} style={{flex:1,padding:".7rem .9rem",background:"rgba(255,255,255,0.04)",border:"1px solid rgba(255,255,255,0.08)",borderRadius:10,color:"#e0dce8",fontSize:".88rem",resize:"none",outline:"none",maxHeight:120,lineHeight:1.4}} onInput={e=>{e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,120)+"px"}}/><button onClick={send} disabled={!input.trim()||loading} style={{padding:".7rem 1rem",background:input.trim()&&!loading?"linear-gradient(135deg,#6342af,#8355c9)":"rgba(255,255,255,0.05)",border:"none",borderRadius:10,color:input.trim()&&!loading?"#fff":"rgba(255,255,255,0.2)",fontSize:"1.1rem",cursor:input.trim()&&!loading?"pointer":"default",flexShrink:0}}>↑</button></div>
+    </div>
+  );
+}
+
+const CATS=[
+  {name:"Text",icon:"T",items:[{id:"h1",label:"H1",icon:"H1",html:'<h1 style="font-size:2.5rem;font-weight:700;margin:.5em 0">Überschrift\x3c/h1>'},{id:"h2",label:"H2",icon:"H2",html:'<h2 style="font-size:1.8rem;font-weight:600;margin:.5em 0">Unter\x3c/h2>'},{id:"p",label:"Absatz",icon:"¶",html:'<p style="line-height:1.7;margin:.5em 0">Lorem ipsum dolor sit amet.\x3c/p>'},{id:"quote",label:"Zitat",icon:"❝",html:'<blockquote style="border-left:4px solid #6342af;padding:1rem 1.5rem;margin:1rem 0;background:rgba(99,66,175,0.05);border-radius:0 8px 8px 0;font-style:italic">"Zitat"\x3c/blockquote>'},{id:"ul",label:"Liste",icon:"•",html:'<ul style="padding-left:1.5rem;line-height:1.8"><li>Punkt 1\x3c/li><li>Punkt 2\x3c/li>\x3c/ul>'}]},
+  {name:"Medien",icon:"◻",items:[{id:"img",label:"Bild",icon:"🖼",html:'<img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&h=400&fit=crop" alt="Bild" style="width:100%;max-width:800px;border-radius:12px;margin:1rem 0"/>'},{id:"hr",label:"Linie",icon:"—",html:'<hr style="border:none;border-top:2px solid rgba(99,66,175,0.2);margin:2rem 0"/>'}]},
+  {name:"Layout",icon:"⊞",items:[{id:"2col",label:"2 Spalten",icon:"▥",html:'<div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin:1rem 0"><div style="padding:1.5rem;background:rgba(99,66,175,0.05);border-radius:12px"><h3>Spalte 1\x3c/h3><p>Text\x3c/p>\x3c/div><div style="padding:1.5rem;background:rgba(99,66,175,0.05);border-radius:12px"><h3>Spalte 2\x3c/h3><p>Text\x3c/p>\x3c/div>\x3c/div>'},{id:"hero",label:"Hero",icon:"⬒",html:'<div style="background:linear-gradient(135deg,#6342af,#af7842);padding:4rem 2rem;text-align:center;border-radius:16px;color:#fff;margin:1rem 0"><h1 style="font-size:2.5rem;margin:0 0 1rem">Willkommen\x3c/h1><p style="font-size:1.2rem;opacity:.9;max-width:600px;margin:0 auto">Beschreibung\x3c/p>\x3c/div>'}]},
+  {name:"Interaktiv",icon:"◉",items:[{id:"btn",label:"Button",icon:"▣",html:'<a href="#" style="display:inline-block;padding:.75rem 1.5rem;background:#6342af;color:#fff;text-decoration:none;border-radius:8px;font-weight:500;margin:.5rem">Button\x3c/a>'},{id:"form",label:"Formular",icon:"📝",html:'<div style="max-width:500px;margin:1rem 0;padding:2rem;background:#fff;border-radius:16px;box-shadow:0 2px 16px rgba(0,0,0,0.06)"><h3 style="margin:0 0 1.5rem">Kontakt\x3c/h3><div style="margin-bottom:1rem"><label style="display:block;margin-bottom:.3rem;font-weight:500">Name\x3c/label><input type="text" placeholder="Name" style="width:100%;padding:.6rem;border:1px solid #ddd;border-radius:8px;box-sizing:border-box"/>\x3c/div><button style="padding:.7rem 1.5rem;background:#6342af;color:#fff;border:none;border-radius:8px;cursor:pointer">Senden\x3c/button>\x3c/div>'}]}
+];
+
+function ComponentPanel({onInsert}){
+  const[oc,setOc]=useState(0);
+  return (
+    <div style={{width:220,borderRight:"1px solid rgba(255,255,255,0.06)",display:"flex",flexDirection:"column",background:"rgba(0,0,0,0.15)",flexShrink:0,overflow:"hidden"}}>
+      <div style={{padding:".7rem .9rem",borderBottom:"1px solid rgba(255,255,255,0.06)",fontSize:".75rem",color:"rgba(255,255,255,0.35)",textTransform:"uppercase",letterSpacing:".08em"}}>Komponenten</div>
+      <div style={{flex:1,overflowY:"auto"}}>{CATS.map((c,ci)=>(<div key={ci}><button onClick={()=>setOc(oc===ci?-1:ci)} style={{width:"100%",padding:".6rem .9rem",background:oc===ci?"rgba(99,66,175,0.1)":"transparent",border:"none",borderBottom:"1px solid rgba(255,255,255,0.03)",color:oc===ci?"#c4b0e8":"rgba(255,255,255,0.5)",fontSize:".82rem",cursor:"pointer",textAlign:"left",display:"flex",alignItems:"center",gap:".5rem"}}><span style={{width:18,textAlign:"center"}}>{c.icon}</span>{c.name}<span style={{marginLeft:"auto",fontSize:".7rem",transform:oc===ci?"rotate(90deg)":"none",transition:"transform .2s"}}>▶</span></button>{oc===ci&&<div style={{padding:".3rem"}}>{c.items.map(it=>(<div key={it.id} draggable onDragStart={e=>{e.dataTransfer.setData("text/html",it.html);e.dataTransfer.setData("application/x-component",it.html);e.dataTransfer.effectAllowed="copy"}} onClick={()=>onInsert(it.html,it.label)} style={{padding:".5rem .7rem",margin:".15rem 0",borderRadius:6,background:"rgba(255,255,255,0.02)",border:"1px solid rgba(255,255,255,0.04)",color:"rgba(255,255,255,0.65)",fontSize:".8rem",cursor:"grab",display:"flex",alignItems:"center",gap:".5rem",userSelect:"none"}} onMouseEnter={e=>{e.currentTarget.style.background="rgba(99,66,175,0.12)"}} onMouseLeave={e=>{e.currentTarget.style.background="rgba(255,255,255,0.02)"}}><span style={{width:22,textAlign:"center",flexShrink:0}}>{it.icon}</span><span style={{flex:1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{it.label}</span></div>))}</div>}</div>))}</div>
+      <div style={{padding:".6rem .9rem",borderTop:"1px solid rgba(255,255,255,0.06)",fontSize:".7rem",color:"rgba(255,255,255,0.2)",textAlign:"center"}}>Ziehen oder klicken</div>
+    </div>
+  );
+}
+
+function CodeEditor({htmlCode,setHtmlCode}){
+  const[ss,setSs]=useState(false);const[st,setSt]=useState("");const[rt,setRt]=useState("");const[mc,setMc]=useState(0);const[sr,setSr]=useState(false);const sRef=useRef(null);
+  useEffect(()=>{const h=e=>{if((e.ctrlKey||e.metaKey)&&e.key==="f"){e.preventDefault();setSs(true);setTimeout(()=>sRef.current?.focus(),50)}if(e.key==="Escape"&&ss)setSs(false)};window.addEventListener("keydown",h);return ()=>window.removeEventListener("keydown",h)},[ss]);
+  useEffect(()=>{if(st){try{setMc((htmlCode.match(new RegExp(st.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),"gi"))||[]).length)}catch{setMc(0)}}else setMc(0)},[st,htmlCode]);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  return (
+    <div style={{flex:1,display:"flex",flexDirection:"column",position:"relative"}} onDragOver={e=>{e.preventDefault()}} onDrop={e=>{e.preventDefault();const d=e.dataTransfer.getData("application/x-component")||e.dataTransfer.getData("text/html");if(d){const b=htmlCode.lastIndexOf("\x3c/body>");if(b>-1)setHtmlCode(htmlCode.substring(0,b)+"\n  "+d+"\n"+htmlCode.substring(b));else setHtmlCode(htmlCode+"\n"+d)}}}>
+      {ss&&<div style={{position:"absolute",top:0,left:0,right:0,zIndex:20,padding:".5rem .8rem",background:"rgba(15,12,25,0.95)",backdropFilter:"blur(12px)",borderBottom:"1px solid rgba(99,66,175,0.2)",display:"flex",flexDirection:"column",gap:".4rem"}}><div style={{display:"flex",gap:".4rem",alignItems:"center"}}><div style={{position:"relative",flex:1}}><input ref={sRef} value={st} onChange={e=>setSt(e.target.value)} placeholder="Suchen (Strg+F)" autoFocus style={{width:"100%",padding:".45rem .7rem",paddingRight:"3.5rem",background:"rgba(255,255,255,0.06)",border:"1px solid rgba(255,255,255,0.1)",borderRadius:6,color:"#e0dce8",fontSize:".82rem",fontFamily:"'JetBrains Mono',monospace",outline:"none",boxSizing:"border-box"}} onKeyDown={e=>{if(e.key==="Escape")setSs(false)}}/>{st&&<span style={{position:"absolute",right:8,top:"50%",transform:"translateY(-50%)",fontSize:".7rem",color:mc>0?"rgba(80,200,120,0.8)":"rgba(229,115,115,0.8)"}}>{mc}</span>}</div><button onClick={()=>setSr(!sr)} style={{padding:".4rem .6rem",background:sr?"rgba(99,66,175,0.2)":"rgba(255,255,255,0.04)",border:"1px solid rgba(255,255,255,0.08)",borderRadius:6,color:"rgba(255,255,255,0.5)",fontSize:".75rem",cursor:"pointer"}}>↔</button><button onClick={()=>setSs(false)} style={{padding:".4rem .55rem",background:"rgba(255,255,255,0.04)",border:"1px solid rgba(255,255,255,0.08)",borderRadius:6,color:"rgba(255,255,255,0.4)",fontSize:".82rem",cursor:"pointer",lineHeight:1}}>✕</button></div>{sr&&<div style={{display:"flex",gap:".4rem",alignItems:"center"}}><input value={rt} onChange={e=>setRt(e.target.value)} placeholder="Ersetzen..." style={{flex:1,padding:".45rem .7rem",background:"rgba(255,255,255,0.06)",border:"1px solid rgba(255,255,255,0.1)",borderRadius:6,color:"#e0dce8",fontSize:".82rem",fontFamily:"'JetBrains Mono',monospace",outline:"none",boxSizing:"border-box"}} onKeyDown={e=>{if(e.key==="Enter")setHtmlCode(htmlCode.replace(new RegExp(esc(st),"i"),rt))}}/><button onClick={()=>setHtmlCode(htmlCode.replace(new RegExp(esc(st),"i"),rt))} style={{padding:".4rem .6rem",background:"rgba(99,66,175,0.15)",border:"1px solid rgba(99,66,175,0.25)",borderRadius:6,color:"#c4b0e8",fontSize:".75rem",cursor:"pointer"}}>1×</button><button onClick={()=>setHtmlCode(htmlCode.replace(new RegExp(esc(st),"gi"),rt))} style={{padding:".4rem .6rem",background:"rgba(99,66,175,0.15)",border:"1px solid rgba(99,66,175,0.25)",borderRadius:6,color:"#c4b0e8",fontSize:".75rem",cursor:"pointer"}}>Alle</button></div>}</div>}
+      {!ss&&<button onClick={()=>{setSs(true);setTimeout(()=>sRef.current?.focus(),50)}} style={{position:"absolute",top:8,right:8,zIndex:10,width:28,height:28,background:"rgba(255,255,255,0.04)",border:"1px solid rgba(255,255,255,0.06)",borderRadius:6,color:"rgba(255,255,255,0.3)",fontSize:".8rem",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}} title="Strg+F">⌕</button>}
+      <textarea value={htmlCode} onChange={e=>setHtmlCode(e.target.value)} spellCheck={false} style={{flex:1,padding:"1rem 1.2rem",paddingTop:ss?(sr?"5.5rem":"3.2rem"):"1rem",background:"transparent",border:"none",color:"#c8c0d8",fontSize:".85rem",fontFamily:"'JetBrains Mono',monospace",lineHeight:1.65,resize:"none",outline:"none",tabSize:2}} onKeyDown={e=>{if(e.key==="Tab"){e.preventDefault();const s=e.target.selectionStart;setHtmlCode(htmlCode.substring(0,s)+"  "+htmlCode.substring(e.target.selectionEnd));setTimeout(()=>{e.target.selectionStart=e.target.selectionEnd=s+2},0)}}}/>
+    </div>
+  );
+}
+
+/* ═══ WYSIWYG PREVIEW — NO FLICKER ═══ */
+function VisualPreview({htmlCode,setHtmlCode,onFullscreen,showHint}){
+  const iRef=useRef(null);const[dropHL,setDropHL]=useState(false);
+  const fromPreview=useRef(false);const prevCode=useRef(htmlCode);
+
+  // KEY FIX: Only reload iframe when changes come from CODE EDITOR, not from preview
+  useEffect(()=>{
+    if(fromPreview.current){fromPreview.current=false;prevCode.current=htmlCode;return;}
+    if(iRef.current&&htmlCode!==prevCode.current){iRef.current.srcdoc=htmlCode;prevCode.current=htmlCode;}
+  },[htmlCode]);
+
+  // Listen for sync messages from iframe (no reload needed)
+  useEffect(()=>{
+    const h=e=>{if(e.data?.type==='studio-sync'&&e.data.html){fromPreview.current=true;setHtmlCode(e.data.html);}};
+    window.addEventListener('message',h);return ()=>window.removeEventListener('message',h);
+  },[setHtmlCode]);
+
+  const EDITOR_JS=`(function(){
+if(window.__si)return;window.__si=1;
+var sty=document.createElement('style');sty.id='_sty';
+sty.textContent=[
+'[data-e]{cursor:text;outline:none;transition:outline .15s}',
+'[data-e]:hover{outline:2px dashed rgba(99,66,175,0.35);outline-offset:2px}',
+'[data-e]:focus{outline:2px solid rgba(99,66,175,0.6);outline-offset:2px;background:rgba(99,66,175,0.03)}',
+'img[data-i]{cursor:pointer;transition:outline .15s}',
+'img[data-i]:hover{outline:3px solid rgba(99,66,175,0.5);outline-offset:2px}',
+'a[data-a]{position:relative}',
+'a[data-a]:hover::after{content:"Doppelklick = Link bearbeiten";position:absolute;bottom:calc(100% + 4px);left:0;background:rgba(0,0,0,0.85);color:#fff;padding:3px 8px;border-radius:4px;font-size:11px;white-space:nowrap;z-index:9999;pointer-events:none}',
+'.ov{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:99999;display:flex;align-items:center;justify-content:center}',
+'.dg{background:#1a1a2e;border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:1.5rem;min-width:380px;max-width:90vw;color:#e0e0e0;font-family:system-ui}',
+'.dg label{font-size:12px;opacity:0.6;display:block;margin-top:10px}',
+'.dg input,.dg select{width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:6px;color:#fff;font-size:13px;margin:4px 0;box-sizing:border-box}',
+'.dg button{padding:6px 16px;border:none;border-radius:6px;cursor:pointer;font-size:13px;margin-right:8px;margin-top:8px}',
+'.dg .pv{max-width:100%;max-height:120px;border-radius:8px;margin:8px 0;display:block}'
+].join('\\n');
+document.head.appendChild(sty);
+
+function setup(){
+  document.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,td,th,span,a,blockquote,figcaption,label,button,caption,dt,dd,summary,legend,small,strong,em,b,i,u,s,mark,cite,address').forEach(function(el){
+    if(el.getAttribute('data-e'))return;
+    var ht=false;for(var i=0;i<el.childNodes.length;i++){if(el.childNodes[i].nodeType===3&&el.childNodes[i].textContent.trim()){ht=true;break}}
+    var hb=el.querySelector('h1,h2,h3,h4,h5,h6,p,div,section,article,header,footer,nav,main,ul,ol,table,form,blockquote,figure,pre');
+    if(ht&&!hb){el.setAttribute('data-e','1');el.contentEditable='true';}
+  });
+  document.querySelectorAll('img').forEach(function(img){
+    if(img.getAttribute('data-i'))return;img.setAttribute('data-i','1');
+    img.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();imgDlg(img);});
+  });
+  document.querySelectorAll('a[href]').forEach(function(a){
+    if(a.getAttribute('data-a'))return;a.setAttribute('data-a','1');
+    a.addEventListener('dblclick',function(e){e.preventDefault();e.stopPropagation();linkDlg(a);});
+    a.addEventListener('click',function(e){e.preventDefault();});
+  });
+}
+
+function imgDlg(img){
+  var o=document.createElement('div');o.className='ov';
+  var curSrc=img.src||'';
+  if(curSrc.length>200)curSrc=curSrc.substring(0,80)+'...';
+  o.innerHTML='<div class="dg">'
+    +'<div style="font-weight:600;font-size:15px;margin-bottom:8px">Bild bearbeiten</div>'
+    +'<img class="pv" src="'+img.src+'" onerror="this.style.display=\\'none\\'"/>'
+    +'<label>Neues Bild vom Computer</label>'
+    +'<input type="file" id="_f" accept="image/*" style="padding:6px"/>'
+    +'<label>Oder Bild-URL</label>'
+    +'<input type="text" id="_s" value="'+curSrc+'"/>'
+    +'<label>Alt-Text</label>'
+    +'<input type="text" id="_a" value="'+(img.alt||'').replace(/"/g,'&quot;')+'"/>'
+    +'<label>Breite (z.B. 100%, 400px)</label>'
+    +'<input type="text" id="_w" value="'+(img.style.width||img.getAttribute("width")||'')+'"/>'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">'
+    +'<button id="_del" style="background:rgba(229,115,115,0.2);color:#e57373">Bild entfernen</button>'
+    +'<div><button id="_no" style="background:rgba(255,255,255,0.1);color:#ccc">Abbrechen</button>'
+    +'<button id="_ok" style="background:#6342af;color:#fff">Übernehmen</button></div></div></div>';
+  document.body.appendChild(o);
+  var fi=o.querySelector('#_f'),pv=o.querySelector('.pv'),si=o.querySelector('#_s');
+  var newDataUrl=null;
+  fi.addEventListener('change',function(){
+    var file=fi.files[0];if(!file)return;
+    var reader=new FileReader();
+    reader.onload=function(ev){newDataUrl=ev.target.result;pv.src=newDataUrl;pv.style.display='block';si.value='[Datei: '+file.name+']';};
+    reader.readAsDataURL(file);
+  });
+  o.querySelector('#_no').onclick=function(){o.remove();};
+  o.querySelector('#_del').onclick=function(){
+    var parent=img.closest('figure');
+    if(parent)parent.remove();else img.remove();
+    o.remove();sync();
+  };
+  o.querySelector('#_ok').onclick=function(){
+    if(newDataUrl)img.src=newDataUrl;
+    else{var v=si.value;if(v&&!v.startsWith('['))img.src=v;}
+    img.alt=o.querySelector('#_a').value;
+    var w=o.querySelector('#_w').value;if(w)img.style.width=w;
+    o.remove();sync();
+  };
+  o.addEventListener('click',function(e){if(e.target===o)o.remove();});
+}
+
+function linkDlg(a){
+  var o=document.createElement('div');o.className='ov';
+  o.innerHTML='<div class="dg">'
+    +'<div style="font-weight:600;font-size:15px;margin-bottom:8px">Link bearbeiten</div>'
+    +'<label>URL</label><input type="text" id="_h" value="'+a.href+'"/>'
+    +'<label>Text</label><input type="text" id="_t" value="'+a.textContent.replace(/"/g,'&quot;')+'"/>'
+    +'<div style="display:flex;align-items:center;gap:8px;margin:8px 0"><input type="checkbox" id="_b" '+(a.target==="_blank"?"checked":"")+'style="width:auto"/><label for="_b" style="margin:0">Neuer Tab</label></div>'
+    +'<div style="display:flex;justify-content:flex-end"><button id="_no" style="background:rgba(255,255,255,0.1);color:#ccc">Abbrechen</button><button id="_ok" style="background:#6342af;color:#fff">Übernehmen</button></div></div>';
+  document.body.appendChild(o);
+  o.querySelector('#_no').onclick=function(){o.remove();};
+  o.querySelector('#_ok').onclick=function(){
+    a.href=o.querySelector('#_h').value;a.textContent=o.querySelector('#_t').value;
+    if(o.querySelector('#_b').checked)a.target='_blank';else a.removeAttribute('target');
+    o.remove();sync();
+  };
+  o.addEventListener('click',function(e){if(e.target===o)o.remove();});
+}
+
+function sync(){
+  var c=document.documentElement.cloneNode(true);
+  c.querySelectorAll('[data-e]').forEach(function(el){el.removeAttribute('data-e');el.removeAttribute('contenteditable');});
+  c.querySelectorAll('[data-i]').forEach(function(el){el.removeAttribute('data-i');});
+  c.querySelectorAll('[data-a]').forEach(function(el){el.removeAttribute('data-a');});
+  c.querySelectorAll('#_sty,script[data-s]').forEach(function(s){s.remove();});
+  window.parent.postMessage({type:'studio-sync',html:'<!DOCTYPE html>\\n'+c.outerHTML},'*');
+}
+
+document.body.addEventListener('input',function(){clearTimeout(window.__dt);window.__dt=setTimeout(sync,400);});
+document.body.addEventListener('dragover',function(e){e.preventDefault();e.dataTransfer.dropEffect='copy';});
+document.body.addEventListener('drop',function(e){e.preventDefault();var d=e.dataTransfer.getData('application/x-component')||e.dataTransfer.getData('text/html');if(d){var t=document.createElement('div');t.innerHTML=d;var r=document.caretRangeFromPoint?document.caretRangeFromPoint(e.clientX,e.clientY):null;var f=document.createDocumentFragment();while(t.firstChild)f.appendChild(t.firstChild);if(r)r.insertNode(f);else document.body.appendChild(f);setTimeout(function(){setup();sync();},100);}});
+setup();
+new MutationObserver(function(){setTimeout(setup,150);}).observe(document.body,{childList:true,subtree:true});
+})();`;
+
+  const enableEdit=useCallback(()=>{
+    const iframe=iRef.current;if(!iframe)return;
+    setTimeout(()=>{try{const doc=iframe.contentDocument||iframe.contentWindow?.document;if(!doc?.body)return;if(!doc.querySelector('script[data-s]')){const sc=doc.createElement('script');sc.setAttribute('data-s','1');sc.textContent=EDITOR_JS;doc.body.appendChild(sc);}}catch(e){}},250);
+  },[]);
+
+  return (
+    <div style={{flex:1,background:"#fff",position:"relative"}} onDragOver={e=>{e.preventDefault();setDropHL(true)}} onDragLeave={()=>setDropHL(false)} onDrop={e=>{e.preventDefault();setDropHL(false);const d=e.dataTransfer.getData("application/x-component")||e.dataTransfer.getData("text/html");if(d){const b=htmlCode.lastIndexOf("\x3c/body>");if(b>-1)setHtmlCode(htmlCode.substring(0,b)+"\n  "+d+"\n"+htmlCode.substring(b))}}}>
+      {dropHL&&<div style={{position:"absolute",inset:0,zIndex:10,background:"rgba(99,66,175,0.08)",border:"2px dashed rgba(99,66,175,0.4)",display:"flex",alignItems:"center",justifyContent:"center",pointerEvents:"none"}}><span style={{background:"rgba(99,66,175,0.9)",color:"#fff",padding:".5rem 1.2rem",borderRadius:8,fontSize:".9rem"}}>Hier ablegen</span></div>}
+      <iframe ref={iRef} srcDoc={htmlCode} sandbox="allow-scripts allow-same-origin" style={{width:"100%",height:"100%",border:"none"}} title="Vorschau" onLoad={enableEdit}/>
+      <button onClick={onFullscreen} title="Vollbild" style={{position:"absolute",top:10,right:10,width:34,height:34,background:"rgba(0,0,0,0.55)",backdropFilter:"blur(8px)",border:"1px solid rgba(255,255,255,0.15)",borderRadius:8,color:"#fff",fontSize:15,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",zIndex:5,lineHeight:1}} onMouseEnter={e=>{e.currentTarget.style.background="rgba(99,66,175,0.7)"}} onMouseLeave={e=>{e.currentTarget.style.background="rgba(0,0,0,0.55)"}}>⛶</button>
+      {showHint&&<div style={{position:"absolute",bottom:10,left:"50%",transform:"translateX(-50%)",padding:".35rem .9rem",background:"rgba(0,0,0,0.6)",backdropFilter:"blur(8px)",borderRadius:6,fontSize:".72rem",color:"rgba(255,255,255,0.5)",pointerEvents:"none",zIndex:5,whiteSpace:"nowrap"}}>Klick = Text bearbeiten · Bild = Tauschen/Löschen · Doppelklick Link = Ändern</div>}
+    </div>
+  );
+}
+
+/* ═══ MAIN APP ═══ */
+function MainApp({onLogout,apiKey}){
+  const[htmlCode,setHtmlCode]=useState(DEFAULT_HTML);const[fileName,setFileName]=useState("dokument.html");
+  const[ap,setAp]=useState("editor");const[sv,setSv]=useState(true);
+  const[fs,setFs]=useState(false);const[fd,setFd]=useState(false);
+  const fRef=useRef(null);
+  useEffect(()=>{const h=e=>{if(e.key==="Escape"&&fs)setFs(false)};window.addEventListener("keydown",h);return ()=>window.removeEventListener("keydown",h)},[fs]);
+  const upload=f=>{if(!f||(!f.name.endsWith(".html")&&!f.name.endsWith(".htm")))return;setFileName(f.name);const r=new FileReader();r.onload=e=>setHtmlCode(e.target.result);r.readAsText(f)};
+  const download=()=>{const b=new Blob([htmlCode],{type:"text/html"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=fileName;a.click();URL.revokeObjectURL(u)};
+  const insert=(ch)=>{const be=htmlCode.lastIndexOf("\x3c/body>");if(be>-1)setHtmlCode(htmlCode.substring(0,be)+"\n  "+ch+"\n"+htmlCode.substring(be));else setHtmlCode(htmlCode+"\n"+ch)};
+  const tb=a=>({padding:".5rem 1rem",background:a?"rgba(99,66,175,0.2)":"transparent",border:a?"1px solid rgba(99,66,175,0.3)":"1px solid transparent",borderRadius:8,color:a?"#c4b0e8":"rgba(255,255,255,0.4)",fontSize:".82rem",cursor:"pointer",fontWeight:a?500:400,whiteSpace:"nowrap"});
+  return (
+    <div style={{height:"100vh",display:"flex",flexDirection:"column",background:"linear-gradient(160deg,#0a0a0f,#12121f 40%,#1a1028 70%,#0f0a1a)",fontFamily:"'Instrument Serif',Georgia,serif",color:"#e0dce8"}} onDragOver={e=>{e.preventDefault();if(e.dataTransfer.types.includes("Files"))setFd(true)}} onDragLeave={()=>setFd(false)} onDrop={e=>{e.preventDefault();setFd(false);const f=e.dataTransfer.files?.[0];if(f)upload(f)}}>
+      {fd&&<div style={{position:"fixed",inset:0,zIndex:999,background:"rgba(99,66,175,0.15)",backdropFilter:"blur(8px)",display:"flex",alignItems:"center",justifyContent:"center",border:"3px dashed rgba(99,66,175,0.5)"}}><div style={{fontSize:"1.5rem",color:"#c4b0e8"}}>HTML-Datei ablegen</div></div>}
+      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:".6rem 1.2rem",borderBottom:"1px solid rgba(255,255,255,0.06)",background:"rgba(0,0,0,0.2)",flexShrink:0}}>
+        <div style={{display:"flex",alignItems:"center",gap:".8rem"}}><div style={{width:32,height:32,background:"linear-gradient(135deg,#6342af,#af7842)",borderRadius:8,display:"flex",alignItems:"center",justifyContent:"center",fontSize:16,color:"#fff"}}>◇</div><span style={{fontSize:"1.1rem",color:"#f0ece4"}}>HTML Studio</span><span style={{fontSize:".72rem",color:"rgba(255,255,255,0.25)"}}>{fileName}</span>{apiKey&&<span style={{fontSize:".6rem",color:"rgba(80,200,120,0.6)",background:"rgba(80,200,120,0.08)",padding:".15rem .5rem",borderRadius:4}}>AI</span>}</div>
+        <div style={{display:"flex",alignItems:"center",gap:".5rem"}}><button onClick={()=>fRef.current?.click()} style={{padding:".45rem .85rem",background:"rgba(255,255,255,0.04)",border:"1px solid rgba(255,255,255,0.08)",borderRadius:8,color:"rgba(255,255,255,0.6)",fontSize:".8rem",cursor:"pointer"}}>↑ Hochladen</button><input ref={fRef} type="file" accept=".html,.htm" style={{display:"none"}} onChange={e=>upload(e.target.files[0])}/><button onClick={download} style={{padding:".45rem .85rem",background:"rgba(80,200,120,0.1)",border:"1px solid rgba(80,200,120,0.2)",borderRadius:8,color:"#50c878",fontSize:".8rem",cursor:"pointer"}}>↓ Download</button><button onClick={onLogout} style={{padding:".45rem .85rem",background:"rgba(229,115,115,0.08)",border:"1px solid rgba(229,115,115,0.15)",borderRadius:8,color:"rgba(229,115,115,0.7)",fontSize:".8rem",cursor:"pointer"}}>Abmelden</button></div>
+      </div>
+      <div style={{display:"flex",alignItems:"center",padding:".5rem 1.2rem",gap:".4rem",borderBottom:"1px solid rgba(255,255,255,0.04)",flexShrink:0,overflowX:"auto"}}><button onClick={()=>{setAp("editor");setSv(true)}} style={tb(ap==="editor"&&sv)}>◈ Editor + Vorschau</button><button onClick={()=>{setAp("editor");setSv(false)}} style={tb(ap==="editor"&&!sv)}>⟨/⟩ Nur Editor</button><button onClick={()=>setAp("preview")} style={tb(ap==="preview")}>◎ Nur Vorschau</button><button onClick={()=>setAp("chat")} style={tb(ap==="chat")}>◉ Claude Chat</button><div style={{flex:1}}/><span style={{fontSize:".72rem",color:"rgba(255,255,255,0.2)",fontFamily:"'JetBrains Mono',monospace"}}>{htmlCode.length} Z.</span></div>
+      <div style={{flex:1,display:"flex",overflow:"hidden"}}>
+        {ap==="editor"&&<ComponentPanel onInsert={insert}/>}
+        {ap==="editor"&&<div style={{flex:1,display:"flex",flexDirection:"column",borderRight:sv?"1px solid rgba(255,255,255,0.06)":"none",minWidth:0}}><CodeEditor htmlCode={htmlCode} setHtmlCode={setHtmlCode}/></div>}
+        {(ap==="editor"&&sv||ap==="preview")&&<VisualPreview htmlCode={htmlCode} setHtmlCode={setHtmlCode} onFullscreen={()=>setFs(true)} showHint={ap==="editor"&&sv}/>}
+        {ap==="chat"&&<div style={{flex:1,display:"flex"}}><div style={{flex:1,borderRight:"1px solid rgba(255,255,255,0.06)"}}><ChatPanel htmlCode={htmlCode} onApplyCode={c=>setHtmlCode(c)} apiKey={apiKey}/></div><div style={{flex:1,background:"#fff",position:"relative"}}><iframe srcDoc={htmlCode} sandbox="allow-scripts allow-same-origin" style={{width:"100%",height:"100%",border:"none"}} title="Chat"/><button onClick={()=>setFs(true)} style={{position:"absolute",top:10,right:10,width:34,height:34,background:"rgba(0,0,0,0.55)",border:"1px solid rgba(255,255,255,0.15)",borderRadius:8,color:"#fff",fontSize:15,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",zIndex:5}} onMouseEnter={e=>{e.currentTarget.style.background="rgba(99,66,175,0.7)"}} onMouseLeave={e=>{e.currentTarget.style.background="rgba(0,0,0,0.55)"}}>⛶</button></div></div>}
+      </div>
+      {fs&&<div style={{position:"fixed",inset:0,zIndex:1000,background:"#fff",animation:"fadeIn .25s"}}><iframe srcDoc={htmlCode} sandbox="allow-scripts allow-same-origin" style={{width:"100%",height:"100%",border:"none"}} title="Vollbild"/><button onClick={()=>setFs(false)} style={{position:"absolute",top:14,right:14,width:40,height:40,background:"rgba(0,0,0,0.6)",backdropFilter:"blur(12px)",border:"1px solid rgba(255,255,255,0.15)",borderRadius:10,color:"#fff",fontSize:18,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",zIndex:1001,boxShadow:"0 4px 20px rgba(0,0,0,0.3)"}} onMouseEnter={e=>{e.currentTarget.style.background="rgba(229,115,115,0.8)"}} onMouseLeave={e=>{e.currentTarget.style.background="rgba(0,0,0,0.6)"}}>✕</button></div>}
+    </div>
+  );
+}
+
+function App(){
+  const[loggedIn,setLoggedIn]=useState(false);const[apiKey,setApiKey]=useState("");
+  if(!loggedIn) return (<LoginScreen onLogin={(k)=>{setApiKey(k);setLoggedIn(true)}}/>);
+  return (<MainApp onLogout={()=>setLoggedIn(false)} apiKey={apiKey}/>);
+}
+const root=ReactDOM.createRoot(document.getElementById("root"));
+root.render(React.createElement(App));
+</script>
+</body>
+</html>
